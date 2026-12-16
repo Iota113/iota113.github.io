@@ -85,7 +85,6 @@ export const Home: React.FC = () => {
   return (
     <div className="mx-auto w-full min-h-screen flex flex-col relative overflow-hidden transition-colors duration-700">
       <div className="bg-blob top-10 right-10 w-96 h-96 bg-accent opacity-10" />
-      <div className="bg-blob bottom-20 left-10 w-80 h-80 bg-secondary opacity-10" />
 
       <main className="flex-1 flex px-[8%] py-1 relative z-10">
         {/* Side Info */}

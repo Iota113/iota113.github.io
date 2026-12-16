@@ -4,7 +4,6 @@ import { supabase, TRAVEL_URL } from '../services/supabase';
 import { useSeason } from '../context/SeasonContext';
 import { TiltedCard } from '../components/TiltedCard';
 import { TravelModal } from '../components/TravelModal';
-import { TravelGuessGame } from '../components/TravelGuessGame';
 import skirkVideoUrl from '../../videos/skirk-star-odyssey.mp4';
 
 interface TravelLocation {
@@ -28,6 +27,79 @@ interface TravelPhoto {
     visited_at: string;
 }
 
+const SKELETON_REGION_WIDTHS = ['w-10', 'w-16', 'w-20', 'w-14'];
+const SKELETON_CITY_WIDTHS = ['w-10', 'w-16', 'w-12', 'w-20', 'w-14', 'w-16'];
+const SKELETON_CARD_COUNT = 12;
+
+const SkeletonBar: React.FC<{ className?: string }> = ({ className = '' }) => (
+    <div className={`bg-natural-text/10 rounded ${className}`} />
+);
+
+const TravelSkeleton: React.FC = () => (
+    <div
+        className="min-h-screen w-full flex flex-col items-center pb-16 animate-pulse"
+        role="status"
+        aria-busy="true"
+        aria-label="Loading travel compendium"
+    >
+        {/* --- HEADER SKELETON --- */}
+        <section className="w-full pt-12 pb-6 px-[10%] flex justify-center border-b border-natural-border/30">
+            <div className="w-full bg-surface-bg/30 border border-natural-border/30 shadow-2xl rounded-[var(--radius-ui)] p-4 md:p-6 flex flex-col gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 w-full">
+                    <div className="flex items-center gap-6">
+                        <div className="w-12 h-12 rounded-full border-2 border-natural-border/50 bg-natural-bg/80" />
+                        <div className="flex flex-col gap-2">
+                            <SkeletonBar className="h-6 w-52" />
+                            <SkeletonBar className="h-3 w-32" />
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-3 self-end md:self-auto">
+                        <SkeletonBar className="h-8 w-32 !rounded-full" />
+                        <SkeletonBar className="h-9 w-[102px] !rounded-full" />
+                    </div>
+                </div>
+
+                <hr className="border-natural-border/20" />
+
+                <div className="flex flex-col gap-4">
+                    {[SKELETON_REGION_WIDTHS, SKELETON_CITY_WIDTHS].map((widths, row) => (
+                        <div key={row} className="flex flex-col gap-1.5">
+                            <SkeletonBar className="h-2.5 w-12" />
+                            <div className="flex flex-wrap gap-2">
+                                {widths.map((w, i) => (
+                                    <SkeletonBar key={i} className={`h-[26px] ${w} !rounded-full`} />
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+
+        {/* --- GRID SKELETON --- */}
+        <section className="w-full px-[10%] flex flex-col gap-8 pt-12">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 md:gap-6">
+                {Array.from({ length: SKELETON_CARD_COUNT }).map((_, i) => (
+                    <div
+                        key={i}
+                        className="bg-surface-bg border border-natural-border overflow-hidden flex flex-col"
+                    >
+                        <div className="aspect-[4/5] w-full bg-natural-text/5 border-b border-natural-border/90" />
+                        <div className="p-3 flex flex-col gap-2">
+                            <div className="flex justify-between items-center">
+                                <SkeletonBar className="h-2.5 w-16" />
+                                <SkeletonBar className="h-2 w-10 opacity-60" />
+                            </div>
+                            <SkeletonBar className="h-4 w-3/4" />
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+        <span className="sr-only">Loading travel compendium…</span>
+    </div>
+);
+
 export const Travel: React.FC = () => {
     const { season } = useSeason();
     const [photos, setPhotos] = useState<TravelPhoto[]>([]);
@@ -38,7 +110,6 @@ export const Travel: React.FC = () => {
     const [activePhoto, setActivePhoto] = useState<TravelPhoto | null>(null);
     const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
     const [loading, setLoading] = useState(true);
-    const [gameOpen, setGameOpen] = useState(false);
 
     const pageRef = useRef<HTMLDivElement>(null);
     
@@ -131,18 +202,6 @@ export const Travel: React.FC = () => {
         return ['ALL', ...Array.from(list)];
     }, [photos, locations, selectedRegion]);
 
-    const stats = useMemo(() => {
-        const uniquePlaces = new Set(photos.map(p => p.place)).size;
-        const uniqueCities = new Set(photos.map(p => p.city)).size;
-        const expLevel = Math.max(1, uniquePlaces * 2 + uniqueCities * 5);
-
-        return {
-            level: expLevel,
-            placesCount: uniquePlaces,
-            photosCount: photos.length
-        };
-    }, [photos]);
-
     const filteredPhotos = useMemo(() => {
         const baseFiltered = photos.filter(p => {
             const loc = locations[p.city];
@@ -175,7 +234,7 @@ export const Travel: React.FC = () => {
         return `${TRAVEL_URL}/${filename}`;
     };
 
-    if (loading) return <div className="min-h-screen bg-natural-bg flex items-center justify-center text-accent font-mono animate-pulse">Retrieving Travel Compendium...</div>;
+    if (loading) return <TravelSkeleton />;
 
     return (
         <div ref={pageRef} className="min-h-screen w-full text-natural-text flex flex-col items-center pb-16 font-sans overflow-hidden relative transition-colors duration-700">
@@ -212,29 +271,16 @@ export const Travel: React.FC = () => {
                 <div className="w-full z-10">
                     <div className="w-full bg-surface-bg/30 backdrop-blur-md border border-natural-border/30 shadow-2xl rounded-[var(--radius-ui)] p-4 md:p-6 flex flex-col gap-6 relative overflow-hidden">
                         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 w-full">
-                            <div className="flex items-center gap-6">
-                                <div className="w-12 h-12 rounded-full border-2 border-accent flex flex-col items-center justify-center bg-natural-bg/80 font-mono shadow-md">
-                                    <span className="text-xl font-bold tracking-tighter text-accent">{stats.placesCount}</span>
-                                </div>
-                                <div>
-                                    <h1 className="text-2xl font-display font-bold tracking-tight">
-                                        {lang === 'zh' ? '旅行日志' : 'Travel Compendium'}
-                                    </h1>
-                                    <p className="text-xs font-mono text-text-muted mt-1 uppercase tracking-wider">
-                                        {lang === 'zh' ? '兴趣点' : 'Points of Interest'}
-                                    </p>
-                                </div>
+                            <div>
+                                <h1 className="text-3xl md:text-5xl font-light tracking-tighter leading-none mb-3">
+                                    {lang === 'zh' ? '旅行日志' : 'Travel Compendium'}
+                                </h1>
+                                <p className="text-natural-muted text-lg serif-italic leading-relaxed">
+                                    {lang === 'zh' ? '兴趣点' : 'Points of Interest'}
+                                </p>
                             </div>
 
                             <div className="flex items-center gap-3 self-end md:self-auto">
-
-                            {/* GUESS-THE-CITY GAME LAUNCHER */}
-                            <button
-                                onClick={() => setGameOpen(true)}
-                                className="px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-wider border border-accent/60 bg-accent/10 text-accent hover:bg-accent hover:text-white transition-all duration-300 shadow-sm cursor-pointer flex items-center gap-1.5"
-                            >
-                                {lang === 'zh' ? '猜城挑战' : 'Guess the City'}
-                            </button>
 
                             {/* BILINGUAL TOGGLE */}
                             <button
@@ -395,15 +441,6 @@ export const Travel: React.FC = () => {
                 onClose={() => setActivePhoto(null)}
                 locations={locations}
                 lang={lang}
-            />
-
-            {/* --- GUESS-THE-CITY MINIGAME --- */}
-            <TravelGuessGame
-                open={gameOpen}
-                photos={photos}
-                locations={locations}
-                lang={lang}
-                onClose={() => setGameOpen(false)}
             />
 
         </div>

@@ -102,7 +102,6 @@ export const Archive: React.FC = () => {
           
           {/* Left Text Block */}
           <div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-accent mb-2 block">Media log</span>
             <h1 className="text-4xl md:text-6xl font-light tracking-tighter leading-none mb-8">
               The Archive
             </h1>
@@ -194,7 +193,8 @@ export const Archive: React.FC = () => {
               Filter
             </label>
             <div className="flex flex-row lg:flex-col gap-6 lg:gap-4 w-max lg:w-auto">
-              {uniqueTypes.map((type) => (
+              {isLoading && <FilterSkeleton />}
+              {!isLoading && uniqueTypes.map((type) => (
                 <button
                   key={type}
                   onClick={() => setFilter(type)}
@@ -214,9 +214,7 @@ export const Archive: React.FC = () => {
         {/* Gallery */}
         <main>
           {isLoading ? (
-            <div className="flex justify-center py-20 text-accent animate-pulse font-mono uppercase tracking-[0.3em] text-[10px]">
-              Retrieving Records...
-            </div>
+            <ArchiveSkeleton />
           ) : (
             <div className="space-y-16">
               {sortedYears.map((year) => (
@@ -247,6 +245,54 @@ export const Archive: React.FC = () => {
     </div>
   );
 };
+
+const SKELETON_FILTER_WIDTHS = ['w-8', 'w-14', 'w-12', 'w-16'];
+// Cards per skeleton year section; first fills a full xl row, second is partial
+const SKELETON_SECTIONS = [5, 3];
+
+const SkeletonBar: React.FC<{ className?: string }> = ({ className = '' }) => (
+  <div className={`bg-natural-text/10 rounded ${className}`} />
+);
+
+const FilterSkeleton: React.FC = () => (
+  <div className="flex flex-row lg:flex-col gap-6 lg:gap-4 animate-pulse" aria-hidden="true">
+    {SKELETON_FILTER_WIDTHS.map((w, i) => (
+      <SkeletonBar key={i} className={`h-[18px] ${w} flex-shrink-0`} />
+    ))}
+  </div>
+);
+
+const ArchiveSkeleton: React.FC = () => (
+  <div className="space-y-16 animate-pulse" role="status" aria-busy="true" aria-label="Loading archive">
+    {SKELETON_SECTIONS.map((count, s) => (
+      <section key={s}>
+        <div className="flex items-baseline gap-4 border-b border-natural-border pb-4">
+          <SkeletonBar className="h-10 w-24" />
+        </div>
+        <div className="grid grid-cols-3 md:grid-cols-3 xl:grid-cols-5 gap-x-4 gap-y-8">
+          {Array.from({ length: count }).map((_, i) => (
+            <div key={i}>
+              <div
+                style={{ borderRadius: 'var(--radius-ui)' }}
+                className="aspect-[3/4] bg-surface-bg border border-natural-border p-2 shadow-ui"
+              >
+                <div
+                  className="h-full w-full bg-natural-text/10"
+                  style={{ borderRadius: 'calc(var(--radius-ui) - 4px)' }}
+                />
+              </div>
+              <div className="mt-4 flex justify-between items-baseline px-1">
+                <SkeletonBar className="h-2.5 w-12" />
+                <SkeletonBar className="h-2 w-8" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+    <span className="sr-only">Loading archive…</span>
+  </div>
+);
 
 const MediaCard: React.FC<{ item: ArchiveMedia; index: number; onOpen?: () => void }> = ({ item, index, onOpen }) => {
   const imageUrl = `${ARCHIVE_URL}${item.image_filename}`;
@@ -281,7 +327,10 @@ const MediaCard: React.FC<{ item: ArchiveMedia; index: number; onOpen?: () => vo
       style={{ borderRadius: 'var(--radius-ui)' }}
       className="relative aspect-[3/4] overflow-hidden bg-surface-bg border border-natural-border p-2 transition-all duration-500 shadow-ui group-hover:scale-[1.02]"
     >
-      <div className="relative h-full w-full overflow-hidden" style={{ borderRadius: 'calc(var(--radius-ui) - 4px)' }}>
+      <div
+        className="relative h-full w-full overflow-hidden isolate bg-black [transform:translateZ(0)] [-webkit-mask-image:-webkit-radial-gradient(white,black)]"
+        style={{ borderRadius: 'calc(var(--radius-ui) - 4px)' }}
+      >
         <img 
           src={imageUrl} 
           alt={item.title}

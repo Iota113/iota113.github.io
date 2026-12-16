@@ -18,7 +18,7 @@ export const SkillsList: React.FC<SkillsListProps> = ({ skills, isLoading }) => 
   // Mouse tracking state for the background spotlight glow
   const skillsMouseX = useMotionValue(0);
   const skillsMouseY = useMotionValue(0);
-  const skillsSpringConfig = { damping: 25, stiffness: 120 };
+  const skillsSpringConfig = { damping: 40, stiffness: 600, mass: 0.4 };
   const smoothSkillsX = useSpring(skillsMouseX, skillsSpringConfig);
   const smoothSkillsY = useSpring(skillsMouseY, skillsSpringConfig);
   const [showSkillsGlow, setShowSkillsGlow] = useState(false);
@@ -51,7 +51,15 @@ export const SkillsList: React.FC<SkillsListProps> = ({ skills, isLoading }) => 
         <div
           className="py-4 px-0 md:p-6 relative grid grid-cols-3 sm:grid-cols-4 md:flex md:flex-wrap gap-3 w-full justify-items-start items-center justify-start md:ml-8 overflow-visible"
           onMouseMove={handleSkillsMouseMove}
-          onMouseEnter={() => setShowSkillsGlow(true)}
+          onMouseEnter={(e) => {
+            // Snap the glow to the entry point so it doesn't slide in from its last position
+            const rect = e.currentTarget.getBoundingClientRect();
+            skillsMouseX.set(e.clientX - rect.left);
+            skillsMouseY.set(e.clientY - rect.top);
+            smoothSkillsX.jump(e.clientX - rect.left);
+            smoothSkillsY.jump(e.clientY - rect.top);
+            setShowSkillsGlow(true);
+          }}
           onMouseLeave={() => setShowSkillsGlow(false)}
         >
           {/* Fading circular glow centered at mouse */}
