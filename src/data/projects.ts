@@ -3,6 +3,8 @@ import sandroneImg from '../../images/projects/sandrone.webp';
 import swapCalculatorImg from '../../images/projects/swap-calculator.webp';
 import arlecchinoImg from '../../images/projects/arlecchino.webp';
 import lyneyImg from '../../images/projects/lyney.webp';
+import morsImg from '../../images/projects/mors.webp';
+import zibaiImg from '../../images/projects/zibai.webp';
 
 export interface Project {
   id: string;
@@ -19,10 +21,36 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: 'zibai',
+    name: 'Zibai',
+    description:
+      'Zibai allows users to draw pixel art on a 32 by 32 grid and submit the sprite to Supabase for an admin to download and load into the Horse Race Tests engine, made for NUSCAS\' activity space at EOY 2026.',
+    tags: ['React', 'Supabase'],
+    websiteUrl: "https://zibai.vercel.app/",
+    github: {
+      owner: 'nuscas-official',
+      repo: 'Zibai',
+    },
+    showcaseImage: zibaiImg
+  },
+  {
+    id: 'mors',
+    name: 'Mors',
+    description:
+      'Mors is a companion web app for NUSCAS\' Halloween Event. It mainly supports the werewolf gameplay during the event, and its design motif came from Genshin\'s 7.0 archon quest, where eliminated players have a cross over their faces, done by having an admin placing a marker on every user\'s face initially.',
+    tags: ['React', 'Supabase'],
+    websiteUrl: "https://mors-zeta.vercel.app/",
+    github: {
+      owner: 'nuscas-official',
+      repo: 'Mors',
+    },
+    showcaseImage: morsImg
+  },
+  {
     id: 'lyney',
     name: 'Lyney',
     description:
-      'Lyney is a high-reliability, real-time web application designed for running physical board game activities without printed cards (~100 participants, ~12 per group, ~9 concurrent rooms).',
+      'Lyney is a card companion app to run a board game for NUSCAS\' orientation event. It supported approximately 100 participants across 9 groups and saved the club a hefty sum of money from printing out physical cards.',
     tags: ['React', 'Supabase'],
     websiteUrl: "https://lyney.vercel.app/",
     github: {
@@ -35,7 +63,7 @@ export const projects: Project[] = [
     id: 'arlecchino',
     name: 'Arlecchino',
     description:
-      'A high-throughput, fault-tolerant live quiz platform built to handle ~200 concurrent participants under strict time limits.',
+      'Arlecchino is a Kahoot clone built for NUSCAS\' welcome tea event. We wanted to hold an ACG quiz to give out some sponsored prizes, but Kahoot free only supports 10 users and we had 150+ people coming to our event.',
     tags: ['React', 'Neon Postgres', 'Cloudflare'],
     websiteUrl: "https://arlecchino-quiz.pages.dev/",
     github: {
